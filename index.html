@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام الحضور والغياب الشامل - 1448 هـ</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet"/>
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+
+  <!-- ══ LOGIN MODAL ══ -->
+  <div id="loginModal" class="login-modal">
+    <div class="login-card">
+      <div class="login-head">
+        <div class="login-icon">🔐</div>
+        <h2 class="login-title">تسجيل الدخول</h2>
+        <p class="login-sub">نظام الحضور والغياب - الثانوية الأولى بجازان</p>
+      </div>
+
+      <div class="login-field">
+        <label class="login-label">الرقم السري</label>
+        <input
+          type="password"
+          id="passwordInput"
+          placeholder="أدخلي الرقم السري..."
+          class="login-input"
+          onkeypress="if(event.key==='Enter')attemptLogin()"
+        />
+        <div id="loginError" class="login-error"></div>
+      </div>
+
+      <button class="login-btn" onclick="attemptLogin()">🔓 دخول</button>
+      <button class="login-view-btn" onclick="enterViewMode()">👁️ الدخول للقراءة فقط</button>
+
+      <div class="login-footer">
+        <p class="hint">💡 للحصول على الرقم السري، تواصلي مع المشرفة</p>
+        <p class="hint2">أ. عيشة عواجي - وكيلة شؤون الطالبات</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ VIEW MODE OVERLAY ══ -->
+  <div id="viewModeOverlay" class="view-overlay">
+    <div class="view-overlay-inner">
+      <div class="view-left">
+        <span class="view-eye">👁️</span>
+        <div>
+          <div class="view-title">وضع القراءة فقط</div>
+          <div class="view-sub">لا يمكنك التعديل في هذا الوضع</div>
+        </div>
+      </div>
+      <button class="view-logout" onclick="logout()">🚪 تسجيل خروج</button>
+    </div>
+  </div>
+
+  <!-- ══ OFFICIAL HEADER ══ -->
+  <div class="official-header">
+    <div class="official-grid">
+      <!-- Right: Arabic -->
+      <div class="official-ar">
+        <div class="k1">المملكة العربية السعودية</div>
+        <div class="k2">وزارة التعليم</div>
+        <div class="k3">إدارة تعليم جازان</div>
+        <div class="k4">الثانوية الأولى بجازان</div>
+      </div>
+
+      <!-- Center: Logo -->
+      <div class="official-logo">
+        <img
+          src="assets/ministry-logo.png"
+          alt="وزارة التعليم - Ministry of Education"
+          onerror="this.style.display='none';document.getElementById('logoFallback').style.display='flex'"
+        />
+        <div id="logoFallback" class="logo-fallback">
+          <div class="cap">🎓</div>
+          <div class="ar">وزارة التعليم</div>
+          <div class="en">Ministry of Education</div>
+        </div>
+      </div>
+
+      <!-- Left: English -->
+      <div class="official-en">
+        <div class="k1">Kingdom of Saudi Arabia</div>
+        <div class="k2">Ministry of Education</div>
+        <div class="k3">Jazan Education Department</div>
+        <div class="k4">First High School - Jazan</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MAIN HEADER ══ -->
+  <div class="header">
+    <div class="header-dots"></div>
+    <div class="header-inner">
+      <div class="header-left">
+        <div class="header-badge">📋 نظام الحضور والغياب</div>
+        <div class="header-title">نظام الحضور والغياب المتقدم</div>
+        <div class="header-sub">
+          مديرة المدرسة: أ. هبه صم • المشرفة: أ. عيشة عواجي (وكيلة شؤون الطالبات) • إعداد وتصميم: أ. نعمه فائع عسيري • العام الدراسي 1447-1448 هـ
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div id="headerStats"></div>
+
+        <div class="user-badge">
+          <div class="user-avatar">ن</div>
+          <div>
+            <div class="user-name">نعمه فائع عسيري</div>
+            <div class="user-role">معلمة اللغة الإنجليزية</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TABS ══ -->
+  <div class="tabs-bar">
+    <button class="tab-btn active" onclick="showTab('register', event)">📋 سجل الحضور</button>
+    <button class="tab-btn" onclick="showTab('students', event)">👩‍🎓 إدارة الطالبات</button>
+    <button class="tab-btn" onclick="showTab('reports', event)">📊 التقارير الإحصائية</button>
+    <button class="tab-btn" onclick="showTab('certificates', event)">🏆 شهادات الشكر</button>
+    <button class="tab-btn" onclick="showTab('letters', event)">✉️ خطابات أولياء الأمور</button>
+    <button class="tab-btn" onclick="showTab('admin', event)">👥 لوحة الإدارة</button>
+  </div>
+
+  <!-- ══════════════ TAB: REGISTER ══════════════ -->
+  <div id="tab-register" class="page active">
+    <h2 class="page-title">📋 سجل الحضور والغياب - الفصل الدراسي الثاني</h2>
+
+    <div class="controls">
+      <div class="control-group">
+        <span class="control-label">الصف:</span>
+        <select class="form-select" id="registerGrade" onchange="updateAttendanceTable()">
+          <option value="all">جميع الصفوف</option>
+          <option value="first">الأول ثانوي</option>
+          <option value="second">الثاني ثانوي</option>
+          <option value="third">الثالث ثانوي</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <span class="control-label">الشعبة:</span>
+        <select class="form-select" id="registerSection" onchange="updateAttendanceTable()">
+          <option value="all">جميع الشعب</option>
+          <option value="١">شعبة ١</option>
+          <option value="٢">شعبة ٢</option>
+          <option value="٣">شعبة ٣</option>
+          <option value="٤">شعبة ٤</option>
+          <option value="٥">شعبة ٥</option>
+        </select>
+      </div>
+
+      <div class="control-actions">
+        <button class="btn btn-outline" onclick="updateAttendanceTable()">🔄 تحديث</button>
+        <button class="btn btn-primary" onclick="exportAttendanceExcel()">📥 تصدير Excel</button>
+      </div>
+    </div>
+
+    <div id="attendanceTableContainer"></div>
+  </div>
+
+  <!-- ══════════════ TAB: STUDENTS ══════════════ -->
+  <div id="tab-students" class="page">
+    <h2 class="page-title">👩‍🎓 إدارة بيانات الطالبات</h2>
+
+    <div class="counter">
+      <div class="counter-num" id="studentCount">0</div>
+      <div class="counter-label">إجمالي الطالبات المسجلات</div>
+    </div>
+
+    <div class="mgr-grid">
+      <div class="mgr-card">
+        <div class="mgr-card-title">➕ إضافة طالبة جديدة</div>
+
+        <div class="form-grid">
+          <div class="form-group" style="grid-column:1/-1">
+            <label class="form-label">اسم الطالبة الكامل</label>
+            <input type="text" class="form-input" id="studentName" placeholder="مثال: سارة أحمد المالكي"/>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">الصف</label>
+            <select class="form-select" id="studentGrade">
+              <option value="first">الأول ثانوي</option>
+              <option value="second">الثاني ثانوي</option>
+              <option value="third">الثالث ثانوي</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">الشعبة</label>
+            <select class="form-select" id="studentSection">
+              <option value="١">شعبة ١</option>
+              <option value="٢">شعبة ٢</option>
+              <option value="٣">شعبة ٣</option>
+              <option value="٤">شعبة ٤</option>
+              <option value="٥">شعبة ٥</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row-actions">
+          <button class="btn btn-primary" onclick="addStudent()">➕ إضافة</button>
+          <button class="btn btn-outline" onclick="clearForm()">🔄 مسح</button>
+        </div>
+      </div>
+
+      <div class="mgr-card">
+        <div class="mgr-card-title">📥 استيراد عدة طالبات</div>
+
+        <div class="import-area">
+          <div class="import-hint">الصقي أسماء الطالبات (اسم واحد في كل سطر)</div>
+          <textarea id="bulkImport" placeholder="سارة أحمد المالكي&#10;نورا خالد العتيبي&#10;ريم محمد الدوسري"></textarea>
+        </div>
+
+        <div class="row-actions">
+          <select class="form-select" id="bulkGrade" style="flex:1">
+            <option value="first">الأول ثانوي</option>
+            <option value="second">الثاني ثانوي</option>
+            <option value="third">الثالث ثانوي</option>
+          </select>
+
+          <select class="form-select" id="bulkSection" style="width:120px">
+            <option value="١">شعبة ١</option>
+            <option value="٢">شعبة ٢</option>
+            <option value="٣">شعبة ٣</option>
+            <option value="٤">شعبة ٤</option>
+            <option value="٥">شعبة ٥</option>
+          </select>
+
+          <button class="btn btn-primary" onclick="importBulk()">📥 استيراد</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mgr-card">
+      <div class="mgr-card-title mgr-title-split">
+        <span>👥 قائمة الطالبات المسجلات</span>
+        <div class="row-actions">
+          <button class="btn btn-outline" onclick="clearAll()">🗑️ مسح الكل</button>
+          <button class="btn btn-success" onclick="applyToSystem()">✅ تطبيق على النظام</button>
+        </div>
+      </div>
+
+      <div class="students-list" id="studentsList"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════ TAB: REPORTS ══════════════ -->
+  <div id="tab-reports" class="page">
+    <h2 class="page-title">📊 التقارير الإحصائية</h2>
+
+    <div class="reports-box">
+      <div class="reports-grid">
+        <button class="btn btn-primary reports-btn" onclick="generateDailyReport()">📅 تقرير يومي</button>
+        <button class="btn btn-primary reports-btn" onclick="generateWeeklyReport()">📆 تقرير أسبوعي</button>
+        <button class="btn btn-primary reports-btn" onclick="generateMonthlyReport()">📊 تقرير شهري</button>
+      </div>
+    </div>
+
+    <div id="reportContent" style="display:none">
+      <div class="report-card">
+        <div class="report-head">
+          <div>
+            <h3 id="reportTitle" class="report-title">تقرير الحضور</h3>
+            <p id="reportDate" class="report-date"></p>
+          </div>
+          <div class="row-actions">
+            <button class="btn btn-outline" onclick="printReport()">🖨️ طباعة</button>
+            <button class="btn btn-success" onclick="exportReportPDF()">📄 PDF</button>
+            <button class="btn btn-primary" onclick="exportReportExcel()">📊 Excel</button>
+          </div>
+        </div>
+
+        <div id="reportStats" class="report-stats"></div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h4 class="chart-title">📊 توزيع الحضور والغياب</h4>
+          <div id="pieChart">—</div>
+        </div>
+        <div class="chart-card">
+          <h4 class="chart-title">📈 إحصائيات مقارنة</h4>
+          <div id="barChart">—</div>
+        </div>
+      </div>
+
+      <div class="report-card">
+        <h4 class="chart-title">📋 التفاصيل الكاملة</h4>
+        <div id="reportTable" style="overflow-x:auto"></div>
+      </div>
+    </div>
+
+    <div id="reportsEmptyState" class="empty-state">
+      <div class="empty-icon">📊</div>
+      <div class="empty-title">التقارير الإحصائية الشاملة</div>
+      <div class="empty-sub">اختاري نوع التقرير من الأعلى لعرض الإحصائيات</div>
+    </div>
+  </div>
+
+  <!-- ══════════════ TAB: CERTIFICATES ══════════════ -->
+  <div id="tab-certificates" class="page">
+    <h2 class="page-title">🏆 شهادات الشكر والتقدير</h2>
+
+    <div class="cert-stats">
+      <div class="kpi"><div class="kpi-num" id="perfectAttendanceCount">0</div><div class="kpi-label">بدون غياب</div></div>
+      <div class="kpi"><div class="kpi-num blue" id="excellentAttendanceCount">0</div><div class="kpi-label">حضور ممتاز (95%+)</div></div>
+      <div class="kpi"><div class="kpi-num orange" id="goodAttendanceCount">0</div><div class="kpi-label">حضور جيد (90%+)</div></div>
+    </div>
+
+    <div class="mgr-card">
+      <div class="mgr-card-title mgr-title-split">
+        <span>🏆 الطالبات المستحقات لشهادات الشكر</span>
+        <div class="row-actions">
+          <button class="btn btn-outline" onclick="printAllCertificates()">🖨️ طباعة الكل</button>
+          <button class="btn btn-primary" onclick="generateCertificates()">🔄 تحديث القائمة</button>
+        </div>
+      </div>
+
+      <div id="certificatesGrid" class="cert-grid"></div>
+    </div>
+  </div>
+
+  <!-- Modal for Certificates + Letters -->
+  <div id="certificateModal" class="modal">
+    <div class="modal-inner">
+      <div class="modal-toolbar">
+        <button class="btn btn-outline" onclick="closeCertificate()">✖ إغلاق</button>
+        <button class="btn btn-primary" onclick="window.print()">🖨️ طباعة</button>
+      </div>
+      <div id="certificateContent" class="modal-content"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════ TAB: LETTERS ══════════════ -->
+  <div id="tab-letters" class="page">
+    <h2 class="page-title">✉️ خطابات أولياء الأمور</h2>
+    <div class="empty-state">
+      <div class="empty-icon">✉️</div>
+      <div class="empty-title">خطابات أولياء الأمور</div>
+      <div class="empty-sub">سيتم إنشاء الخطابات تلقائياً للطالبات اللي عندهن 3 أيام غياب بدون عذر</div>
+    </div>
+  </div>
+
+  <!-- ══════════════ TAB: ADMIN ══════════════ -->
+  <div id="tab-admin" class="page">
+    <h2 class="page-title">👥 لوحة تحكم المشرفة</h2>
+
+    <div class="admin-kpis">
+      <div class="kpi"><div class="kpi-num blue">7</div><div class="kpi-label">أعضاء الفريق</div></div>
+      <div class="kpi"><div class="kpi-num" id="onlineCount">-</div><div class="kpi-label">متصل الآن</div></div>
+      <div class="kpi"><div class="kpi-num orange">0</div><div class="kpi-label">إدخالات اليوم</div></div>
+      <div class="kpi"><div class="kpi-num purple">0</div><div class="kpi-label">خطابات معلقة</div></div>
+    </div>
+
+    <div class="mgr-card">
+      <h3 class="mgr-card-title">👥 أعضاء الفريق وصلاحياتهم</h3>
+      <div id="teamMembersList" style="display:grid;gap:12px"></div>
+    </div>
+  </div>
+
+  <!-- ══ FOOTER ══ -->
+  <div class="footer">
+    <div class="footer-grid">
+      <div class="person-card pink">
+        <div class="person-avatar">ه</div>
+        <div class="person-title">مديرة المدرسة</div>
+        <div class="person-name">أ. هبه صم</div>
+      </div>
+
+      <div class="person-card purple">
+        <div class="person-avatar">ع</div>
+        <div class="person-title">المشرفة</div>
+        <div class="person-name">أ. عيشة عواجي</div>
+        <div class="person-sub">وكيلة شؤون الطالبات</div>
+      </div>
+
+      <div class="person-card blue">
+        <div class="person-avatar">ن</div>
+        <div class="person-title">إعداد وتصميم</div>
+        <div class="person-name">أ. نعمه فائع عسيري</div>
+        <div class="person-sub">معلمة اللغة الإنجليزية</div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="school">الثانوية الأولى بجازان</div>
+      <div class="meta">إدارة تعليم جازان • وزارة التعليم • المملكة العربية السعودية</div>
+      <div class="year">العام الدراسي 1447-1448 هـ (2025-2026 م)</div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
